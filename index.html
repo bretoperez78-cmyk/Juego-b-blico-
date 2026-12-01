@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Desafío Bíblico" />
+  <title>Desafío Bíblico Familiar — Traducción del Nuevo Mundo</title>
+  <link id="appIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%231e3a8a'/%3E%3Crect x='42' y='34' width='108' height='124' rx='12' fill='%23ffffff'/%3E%3Crect x='42' y='34' width='22' height='124' rx='6' fill='%23f59e0b'/%3E%3Cpath d='M78 68h54M78 92h54M78 116h38' stroke='%231e3a8a' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%231e3a8a'/%3E%3Crect x='42' y='34' width='108' height='124' rx='12' fill='%23ffffff'/%3E%3Crect x='42' y='34' width='22' height='124' rx='6' fill='%23f59e0b'/%3E%3Cpath d='M78 68h54M78 92h54M78 116h38' stroke='%231e3a8a' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #0f766e;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    .header-inner { max-width: 900px; margin: 0 auto; }
+    header h1 { font-size: 1.2rem; font-weight: 700; }
+    header p { font-size: 0.84rem; opacity: 0.92; margin-top: 2px; }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 18px auto 0;
+      padding: 0 14px;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      color: var(--primary-dark);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .choice-btn {
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .choice-btn.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary-dark);
+    }
+
+    .players-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .player-row { display: flex; gap: 8px; }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea { min-height: 76px; resize: vertical; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:active { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-accent { background: var(--accent); color: #fff; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .scoreboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .score-pill {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+    }
+
+    .score-pill.turn {
+      background: #dbeafe;
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin: 14px 0;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: #16a34a;
+      color: var(--success-text);
+      font-weight: 700;
+    }
+
+    .option-btn.wrong {
+      background: var(--error-bg);
+      border-color: #dc2626;
+      color: var(--error-text);
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border-left: 4px solid var(--accent);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .print-card {
+      background: #fff;
+      border: 2px dashed #64748b;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: var(--primary-dark);
+    }
+
+    .q-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .print-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>Desafío Bíblico Familiar</h1>
+      <p>Traducción del Nuevo Mundo · Juego en familia, cuaderno y cartas</p>
+      <div class="nav-tabs no-print">
+        <button type="button" class="nav-btn active" onclick="switchTab('play', this)">Jugar</button>
+        <button type="button" class="nav-btn" onclick="switchTab('notebook', this)">Mi Cuaderno (<span id="qCountBadge">0</span>)</button>
+        <button type="button" class="nav-btn" onclick="switchTab('cards', this)">Cartas</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="tab-play" class="panel active">
+      <div id="setupView">
+        <div class="card">
+          <h2>1. Participantes</h2>
+          <div class="mode-switch">
+            <button type="button" id="modeIndividual" class="choice-btn selected" onclick="setMode('individual')">Individual</button>
+            <button type="button" id="modeTeams" class="choice-btn" onclick="setMode('teams')">Por Equipos</button>
+          </div>
+          <div id="playersList" class="players-list"></div>
+          <button type="button" class="btn btn-secondary" onclick="addPlayer()">+ Agregar participante</button>
+        </div>
+
+        <div class="card">
+          <h2>2. Temas y Duración</h2>
+          <div class="grid-2">
+            <div>
+              <label for="categorySelect"><strong>Categoría</strong></label>
+              <select id="categorySelect">
+                <option value="Todas">Todas las categorías</option>
+                <option value="Personajes">Personajes bíblicos</option>
+                <option value="Principios">Principios y vida cristiana</option>
+                <option value="Textos clave">Textos clave</option>
+                <option value="Mi Cuaderno">Preguntas de mi cuaderno</option>
+              </select>
+            </div>
+            <div>
+              <label for="lengthSelect"><strong>Cantidad de preguntas</strong></label>
+              <select id="lengthSelect">
+                <option value="5">5 preguntas</option>
+                <option value="10" selected>10 preguntas</option>
+                <option value="15">15 preguntas</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top: 16px;">
+            <button type="button" class="btn btn-primary" onclick="startGame()">Comenzar partida en familia</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="gameView" style="display:none;">
+        <div class="card">
+          <div id="scoreboard" class="scoreboard"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span id="turnLabel" class="badge">Turno</span>
+            <span id="progressLabel" style="font-size:0.88rem; color:var(--muted);">Pregunta 1</span>
+          </div>
+          <h2 id="questionText" style="margin-top:12px; font-size:1.12rem; color:var(--text);"></h2>
+          <div id="optionsList" class="options-list"></div>
+          <div id="feedbackBox" class="feedback-box" style="display:none;">
+            <p id="feedbackStatus" style="font-weight:700; margin-bottom:6px;"></p>
+            <p id="feedbackVerse" style="font-size:0.9rem; color:var(--primary-dark); font-weight:600;"></p>
+            <p id="feedbackNote" style="font-size:0.92rem; margin-top:4px;"></p>
+          </div>
+          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" id="nextQuestionBtn" class="btn btn-accent" style="display:none;" onclick="nextQuestion()">Siguiente pregunta</button>
+            <button type="button" class="btn btn-secondary" onclick="showSummary()">Terminar partida</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="summaryView" style="display:none;">
+        <div class="card">
+          <h2>Resumen de la partida familiar</h2>
+          <div id="finalScores" style="margin:12px 0;"></div>
+          <button type="button" class="btn btn-primary" onclick="resetToSetup()">Jugar otra vez</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-notebook" class="panel">
+      <div class="card">
+        <h2>Agregar pregunta desde mi cuaderno de estudio</h2>
+        <form onsubmit="saveNewQuestion(event)">
+          <div style="margin-bottom:10px;">
+            <label for="qPrompt"><strong>Pregunta</strong></label>
+            <input type="text" id="qPrompt" required placeholder="Ej. ¿Qué actitud mostró José ante la prueba?" />
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label for="qOpt1"><strong>Opción correcta</strong></label>
+              <input type="text" id="qOpt1" required placeholder="Respuesta correcta" />
+            </div>
+            <div>
+              <label for="qOpt2"><strong>Opción alternativa 1</strong></label>
+              <input type="text" id="qOpt2" required placeholder="Otra opción" />
+            </div>
+            <div>
+              <label for="qOpt3"><strong>Opción alternativa 2</strong></label>
+              <input type="text" id="qOpt3" required placeholder="Otra opción" />
+            </div>
+            <div>
+              <label for="qVerse"><strong>Cita bíblica (TNM)</strong></label>
+              <input type="text" id="qVerse" required placeholder="Ej. Génesis 39:7-9" />
+            </div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <label for="qApplication"><strong>Aplicación práctica o nota de estudio</strong></label>
+            <textarea id="qApplication" placeholder="Cómo podemos aplicar este principio en familia..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Guardar en Mi Cuaderno</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Preguntas guardadas en Mi Cuaderno</h2>
+        <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary" onclick="exportBackup()">Exportar respaldo (JSON)</button>
+          <label class="btn btn-secondary" style="cursor: pointer;">
+            Importar respaldo
+            <input type="file" accept=".json" style="display: none;" onchange="importBackup(event)" />
+          </label>
+        </div>
+        <div id="customQuestionsList"></div>
+      </div>
+    </section>
+
+    <section id="tab-cards" class="panel">
+      <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div>
+          <h2>Cartas listas para imprimir y recortar</h2>
+          <p style="font-size:0.9rem; color:var(--muted);">Imprime o guarda en PDF para recortar y jugar sin pantallas.</p>
+        </div>
+        <button type="button" class="btn btn-accent" onclick="window.print()">Imprimir / Guardar PDF</button>
+      </div>
+      <div id="cardsContainer" class="cards-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    (function setupPWA() {
+      try {
+        var iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%231e3a8a'/%3E%3Crect x='42' y='34' width='108' height='124' rx='12' fill='%23ffffff'/%3E%3Crect x='42' y='34' width='22' height='124' rx='6' fill='%23f59e0b'/%3E%3Cpath d='M78 68h54M78 92h54M78 116h38' stroke='%231e3a8a' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E";
+        var manifest = {
+          name: "Desafío Bíblico Familiar",
+          short_name: "Desafío Bíblico",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#f1f5f9",
+          theme_color: "#1e3a8a",
+          icons: [{ src: iconSvg, sizes: "192x192", type: "image/svg+xml" }]
+        };
+        var blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        var link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+
+    var STORAGE_KEY = "desafio_biblico_cuaderno_v2";
+    var DEFAULT_QUESTIONS = [
+      {
+        id: "def-1",
+        category: "Personajes",
+        question: "¿Qué decisión firme tomó Daniel respecto a la comida del rey en Babilonia?",
+        options: [
+          "Resolvió en su corazón no contaminarse con los manjares del rey",
+          "Aceptó comer de todo para evitar problemas con los guardias",
+          "Pidió regresar de inmediato a Jerusalén sin hablar con el jefe de oficiales"
+        ],
+        correctIndex: 0,
+        verse: "Daniel 1:8",
+        note: "Tomar decisiones firmes antes de que llegue la presión ayuda a mantenerse fiel en lo pequeño y en lo grande."
+      },
+      {
+        id: "def-2",
+        category: "Principios",
+        question: "¿Qué consejo da Proverbios sobre el habla y la resolución de tensiones?",
+        options: [
+          "Una respuesta apacible aparta la furia, pero una palabra dura causa ira",
+          "Responder rápido y con fuerza demuestra autoridad en el hogar",
+          "Callar siempre sin dialogar resuelve todos los desacuerdos"
+        ],
+        correctIndex: 0,
+        verse: "Proverbios 15:1",
+        note: "Hablar con calma en familia reduce tensiones y fortalece la paz en el hogar."
+      },
+      {
+        id: "def-3",
+        category: "Textos clave",
+        question: "¿Qué nos recuerda Mateo 6:33 sobre nuestras prioridades?",
+        options: [
+          "Buscar primero el Reino y la justicia de Dios, y las demás cosas serán añadidas",
+          "Asegurar primero todas las metas materiales antes de atender lo espiritual",
+          "Preocuparse por el día siguiente con anticipación"
+        ],
+        correctIndex: 0,
+        verse: "Mateo 6:33",
+        note: "Poner lo espiritual en primer lugar da equilibrio al planificar el tiempo, el trabajo y la familia."
+      },
+      {
+        id: "def-4",
+        category: "Personajes",
+        question: "¿Cómo reaccionó Rut cuando Noemí le sugirió quedarse en Moab?",
+        options: [
+          "Expresó lealtad profunda y decidió acompañar a Noemí y adorar a su Dios",
+          "Se molestó por el viaje y volvió con su familia anterior",
+          "Exigió bienes materiales antes de partir"
+        ],
+        correctIndex: 0,
+        verse: "Rut 1:16, 17",
+        note: "La lealtad verdadera se demuestra con hechos constantes incluso en momentos difíciles."
+      },
+      {
+        id: "def-5",
+        category: "Principios",
+        question: "¿Qué principio destaca Filipenses 4:6, 7 frente a la ansiedad?",
+        options: [
+          "Presentar peticiones a Dios con oración, súplica y acción de gracias para recibir su paz",
+          "Confiar únicamente en resolverlo todo en soledad",
+          "Evitar hablar de las inquietudes"
+        ],
+        correctIndex: 0,
+        verse: "Filipenses 4:6, 7",
+        note: "La oración sincera abre la puerta a una paz interior que protege la mente y el corazón."
+      },
+      {
+        id: "def-6",
+        category: "Textos clave",
+        question: "¿Cuál es el propósito de las Escrituras según 2 Timoteo 3:16, 17?",
+        options: [
+          "Enseñar, censurar, rectificar y disciplinar en justicia para estar bien capacitados",
+          "Servir solo como un relato histórico sin aplicación actual",
+          "Limitarse a debates teóricos"
+        ],
+        correctIndex: 0,
+        verse: "2 Timoteo 3:16, 17",
+        note: "Leer y meditar en la Biblia ayuda a corregir el rumbo y actuar con sabiduría práctica."
+      }
+    ];
+
+    var customQuestions = [];
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) customQuestions = JSON.parse(saved);
+    } catch (e) { customQuestions = []; }
+
+    var mode = "individual";
+    var players = ["Jugador 1", "Jugador 2"];
+    var gameDeck = [];
+    var currentIndex = 0;
+    var currentTurn = 0;
+    var scores = [];
+
+    function persistCustom() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(customQuestions)); } catch (e) {}
+      document.getElementById("qCountBadge").textContent = String(customQuestions.length);
+    }
+
+    function getAllQuestions() {
+      var mapped = customQuestions.map(function(q) {
+        return {
+          id: q.id,
+          category: "Mi Cuaderno",
+          question: q.question,
+          options: q.options,
+          correctIndex: q.correctIndex,
+          verse: q.verse,
+          note: q.note
+        };
+      });
+      return DEFAULT_QUESTIONS.concat(mapped);
+    }
+
+    function switchTab(tabName, btnEl) {
+      var btns = document.querySelectorAll(".nav-btn");
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
+      btnEl.classList.add("active");
+
+      var panels = document.querySelectorAll(".panel");
+      for (var j = 0; j < panels.length; j++) panels[j].classList.remove("active");
+      document.getElementById("tab-" + tabName).classList.add("active");
+
+      if (tabName === "cards") renderPrintableCards();
+      if (tabName === "notebook") renderCustomQuestionsList();
+    }
+
+    function renderPlayers() {
+      var list = document.getElementById("playersList");
+      list.innerHTML = "";
+      for (var i = 0; i < players.length; i++) {
+        (function(idx) {
+          var row = document.createElement("div");
+          row.className = "player-row";
+          var input = document.createElement("input");
+          input.type = "text";
+          input.value = players[idx];
+          input.placeholder = mode === "individual" ? ("Jugador " + (idx + 1)) : ("Equipo " + (idx + 1));
+          input.oninput = function(e) { players[idx] = e.target.value; };
+          row.appendChild(input);
+
+          if (players.length > 2) {
+            var del = document.createElement("button");
+            del.type = "button";
+            del.className = "btn btn-secondary";
+            del.textContent = "X";
+            del.onclick = function() {
+              players.splice(idx, 1);
+              renderPlayers();
+            };
+            row.appendChild(del);
+          }
+          list.appendChild(row);
+        })(i);
+      }
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById("modeIndividual").classList.toggle("selected", mode === "individual");
+      document.getElementById("modeTeams").classList.toggle("selected", mode === "teams");
+      players = mode === "individual" ? ["Jugador 1", "Jugador 2"] : ["Equipo 1", "Equipo 2"];
+      renderPlayers();
+    }
+
+    function addPlayer() {
+      if (players.length >= 6) return;
+      var label = mode === "individual" ? ("Jugador " + (players.length + 1)) : ("Equipo " + (players.length + 1));
+      players.push(label);
+      renderPlayers();
+    }
+
+    function shuffleArray(arr) {
+      var copy = arr.slice();
+      for (var i = copy.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function startGame() {
+      var cat = document.getElementById("categorySelect").value;
+      var count = parseInt(document.getElementById("lengthSelect").value, 10);
+      var pool = getAllQuestions();
+      if (cat !== "Todas") {
+        pool = pool.filter(function(q) { return q.category === cat; });
+      }
+      if (pool.length === 0) {
+        alert("No hay preguntas en esa categoría todavía. Agrega preguntas en Mi Cuaderno o elige otra categoría.");
+        return;
+      }
+
+      gameDeck = shuffleArray(pool).slice(0, Math.min(count, pool.length));
+      currentIndex = 0;
+      currentTurn = 0;
+      scores = players.map(function(p, i) {
+        var clean = (p || "").trim();
+        return {
+          name: clean || (mode === "individual" ? ("Jugador " + (i + 1)) : ("Equipo " + (i + 1))),
+          points: 0
+        };
+      });
+
+      document.getElementById("setupView").style.display = "none";
+      document.getElementById("summaryView").style.display = "none";
+      document.getElementById("gameView").style.display = "block";
+      renderQuestion();
+    }
+
+    function renderScoreboard() {
+      var sb = document.getElementById("scoreboard");
+      sb.innerHTML = "";
+      for (var i = 0; i < scores.length; i++) {
+        var pill = document.createElement("div");
+        pill.className = "score-pill" + (i === currentTurn ? " turn" : "");
+        pill.textContent = scores[i].name + ": " + scores[i].points + " pts";
+        sb.appendChild(pill);
+      }
+    }
+
+    function renderQuestion() {
+      renderScoreboard();
+      var q = gameDeck[currentIndex];
+      document.getElementById("turnLabel").textContent = "Turno de: " + scores[currentTurn].name;
+      document.getElementById("progressLabel").textContent = "Pregunta " + (currentIndex + 1) + " de " + gameDeck.length + " · " + q.category;
+      document.getElementById("questionText").textContent = q.question;
+      document.getElementById("feedbackBox").style.display = "none";
+      document.getElementById("nextQuestionBtn").style.display = "none";
+
+      var optContainer = document.getElementById("optionsList");
+      optContainer.innerHTML = "";
+
+      var mappedOpts = q.options.map(function(text, idx) {
+        return { text: text, isCorrect: idx === q.correctIndex };
+      });
+      var shuffledOpts = shuffleArray(mappedOpts);
+
+      for (var i = 0; i < shuffledOpts.length; i++) {
+        (function(opt) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.textContent = opt.text;
+          btn.onclick = function() { handleAnswer(btn, opt.isCorrect, q, shuffledOpts); };
+          optContainer.appendChild(btn);
+        })(shuffledOpts[i]);
+      }
+    }
+
+    function handleAnswer(clickedBtn, isCorrect, q, shuffledOpts) {
+      var allBtns = document.querySelectorAll(".option-btn");
+      for (var i = 0; i < allBtns.length; i++) {
+        allBtns[i].disabled = true;
+        if (shuffledOpts[i].isCorrect) allBtns[i].classList.add("correct");
+      }
+
+      var statusEl = document.getElementById("feedbackStatus");
+      if (isCorrect) {
+        scores[currentTurn].points += 10;
+        clickedBtn.classList.add("correct");
+        statusEl.textContent = "¡Muy bien, " + scores[currentTurn].name + "! +10 puntos";
+      } else {
+        clickedBtn.classList.add("wrong");
+        statusEl.textContent = "Buen intento. Repasemos el texto bíblico juntos:";
+      }
+
+      document.getElementById("feedbackVerse").textContent = "Cita bíblica (Traducción del Nuevo Mundo): " + q.verse;
+      document.getElementById("feedbackNote").textContent = q.note || "";
+      document.getElementById("feedbackBox").style.display = "block";
+      document.getElementById("nextQuestionBtn").style.display = "inline-flex";
+      renderScoreboard();
+    }
+
+    function nextQuestion() {
+      currentIndex += 1;
+      currentTurn = (currentTurn + 1) % scores.length;
+      if (currentIndex < gameDeck.length) {
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    }
+
+    function showSummary() {
+      document.getElementById("gameView").style.display = "none";
+      document.getElementById("summaryView").style.display = "block";
+      var sorted = scores.slice().sort(function(a, b) { return b.points - a.points; });
+      var html = "";
+      for (var i = 0; i < sorted.length; i++) {
+        html += "<div class='q-item'><strong>#" + (i + 1) + " " + sorted[i].name + "</strong> — " + sorted[i].points + " puntos</div>";
+      }
+      document.getElementById("finalScores").innerHTML = html;
+    }
+
+    function resetToSetup() {
+      document.getElementById("summaryView").style.display = "none";
+      document.getElementById("setupView").style.display = "block";
+    }
+
+    function saveNewQuestion(e) {
+      e.preventDefault();
+      var prompt = document.getElementById("qPrompt").value.trim();
+      var opt1 = document.getElementById("qOpt1").value.trim();
+      var opt2 = document.getElementById("qOpt2").value.trim();
+      var opt3 = document.getElementById("qOpt3").value.trim();
+      var verse = document.getElementById("qVerse").value.trim();
+      var note = document.getElementById("qApplication").value.trim();
+
+      if (!prompt || !opt1 || !opt2 || !opt3 || !verse) return;
+
+      customQuestions.push({
+        id: "cust-" + Date.now(),
+        category: "Mi Cuaderno",
+        question: prompt,
+        options: [opt1, opt2, opt3],
+        correctIndex: 0,
+        verse: verse,
+        note: note || "Comentemos en familia cómo aplicar este principio bíblico."
+      });
+
+      persistCustom();
+      renderCustomQuestionsList();
+      e.target.reset();
+    }
+
+    function deleteCustomQuestion(idx) {
+      customQuestions.splice(idx, 1);
+      persistCustom();
+      renderCustomQuestionsList();
+    }
+
+    function exportBackup() {
+      var dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(customQuestions, null, 2));
+      var a = document.createElement("a");
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", "respaldo_cuaderno_biblico.json");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function importBackup(event) {
+      var file = event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          var parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed)) {
+            customQuestions = parsed;
+            persistCustom();
+            renderCustomQuestionsList();
+            alert("Respaldo cargado correctamente.");
+          }
+        } catch (err) {
+          alert("El archivo no tiene un formato válido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderCustomQuestionsList() {
+      var container = document.getElementById("customQuestionsList");
+      if (customQuestions.length === 0) {
+        container.innerHTML = "<p style='color:var(--muted);'>Aún no has guardado preguntas de tu cuaderno. Agrega la primera arriba.</p>";
+        return;
+      }
+      var html = "";
+      for (var i = 0; i < customQuestions.length; i++) {
+        var q = customQuestions[i];
+        html += "<div class='q-item'><div style='display:flex; justify-content:space-between; gap:8px; align-items:start;'><div><strong>" +
+          q.question + "</strong><p style='font-size:0.88rem; color:var(--primary-dark); margin-top:4px;'>Texto: " +
+          q.verse + "</p><p style='font-size:0.88rem; color:var(--muted); margin-top:2px;'>Respuesta: " +
+          q.options[0] + "</p></div><button type='button' class='btn btn-secondary' onclick='deleteCustomQuestion(" + i + ")'>Borrar</button></div></div>";
+      }
+      container.innerHTML = html;
+    }
+
+    function renderPrintableCards() {
+      var all = getAllQuestions();
+      var html = "";
+      for (var i = 0; i < all.length; i++) {
+        var q = all[i];
+        html += "<article class='print-card'><div><span class='badge'>" + q.category + " · " + q.verse +
+          "</span><h3 style='font-size:1rem; margin-top:8px;'>" + q.question +
+          "</h3></div><div style='border-top:1px solid #e2e8f0; padding-top:8px; font-size:0.88rem;'><p><strong>Respuesta:</strong> " +
+          q.options[q.correctIndex] + "</p><p style='color:var(--muted); margin-top:4px;'><strong>Reflexión:</strong> " +
+          q.note + "</p></div></article>";
+      }
+      document.getElementById("cardsContainer").innerHTML = html;
+    }
+
+    persistCustom();
+    renderPlayers();
+    renderCustomQuestionsList();
+  </script>
+</body>
+</html>
